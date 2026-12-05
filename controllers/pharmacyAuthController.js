@@ -370,7 +370,7 @@ const getAllPharmacies =
 
       const pharmacies =
         await PharmacyUser.find()
-        .select("-password -bankDetails")
+          .select("-password -bankDetails")
 
         .sort({
           createdAt: -1,

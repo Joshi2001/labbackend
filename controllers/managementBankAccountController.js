@@ -1,20 +1,19 @@
-const LaboratoryUser = require("../models/LaboratoryUser");
-const PharmacyUser = require("../models/PharmacyUser");
-const Reception = require("../models/receptionModel");
 const {
   getModelForRole,
   normalizeBankDetails,
 } = require("../utils/bankAccount");
 
-const models = {
-  laboratory: LaboratoryUser,
-  pharmacy: PharmacyUser,
-  reception: Reception,
-};
+function createManagementBankAccountController(userModels) {
+  const models =
+    userModels ??
+    {
+      laboratory: require("../models/LaboratoryUser"),
+      pharmacy: require("../models/PharmacyUser"),
+      reception: require("../models/receptionModel"),
+    };
 
-function createManagementBankAccountController(userModels = models) {
   async function getOwner(req, res) {
-    const Model = getModelForRole(req.user?.role, userModels);
+    const Model = getModelForRole(req.user?.role, models);
     if (!Model || !req.user?.id) {
       res.status(403).json({
         success: false,
@@ -113,7 +112,18 @@ function createManagementBankAccountController(userModels = models) {
   };
 }
 
+let defaultController;
+function getDefaultController() {
+  defaultController ??= createManagementBankAccountController();
+  return defaultController;
+}
+
 module.exports = {
-  ...createManagementBankAccountController(),
   createManagementBankAccountController,
+  getBankAccount: (req, res) =>
+    getDefaultController().getBankAccount(req, res),
+  saveBankAccount: (req, res) =>
+    getDefaultController().saveBankAccount(req, res),
+  deleteBankAccount: (req, res) =>
+    getDefaultController().deleteBankAccount(req, res),
 };
